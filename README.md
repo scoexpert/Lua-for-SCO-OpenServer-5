@@ -25,16 +25,16 @@ the works.
 
 ## Install
 
-> **Fresh SCO box?** Install [curl with TLS](https://github.com/tachytelic/curl-7.88.1-for-SCO-OpenServer-5)
+> **Fresh SCO box?** Install [curl with TLS](https://github.com/scoexpert/curl-7.88.1-for-SCO-OpenServer-5)
 > first — that's the only file that needs to be transferred via `scp`.
-> After that, every release on tachytelic/* (including this one) fetches
+> After that, every release on scoexpert/* (including this one) fetches
 > over HTTPS from GitHub.
 
 Fetch the binary directly on the SCO box:
 
 ```sh
 # On the SCO box (needs curl 7.88.1 installed — see curl-sco):
-/usr/local/bin/curl -LO https://github.com/tachytelic/Lua-5.4.7-for-SCO-OpenServer-5/releases/download/v1.0.0/lua
+/usr/local/bin/curl -LO https://github.com/scoexpert/Lua-5.4.7-for-SCO-OpenServer-5/releases/download/v1.0.0/lua
 chmod +x lua
 mv lua /usr/local/bin/lua
 lua -v
