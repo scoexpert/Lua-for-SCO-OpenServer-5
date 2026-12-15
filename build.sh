@@ -16,6 +16,11 @@
 
 set -e
 
+# Root's umask on the build box is 0077, and a non-login shell never reads
+# /etc/profile, where SCO sets it to 022. Anything built and tarred here comes
+# out unreadable to every user but root unless this is set.
+umask 022
+
 SCO_SYSROOT="${SCO_SYSROOT:-/opt/sco-sysroot}"
 GCC_INCL="${GCC_INCL:-/usr/lib/gcc-cross/i686-linux-gnu/13/include}"
 LIBGCC="${LIBGCC:-/usr/lib/gcc-cross/i686-linux-gnu/13/libgcc.a}"
