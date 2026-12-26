@@ -1,182 +1,89 @@
-# Lua 5.4.7 for SCO OpenServer 5
+# Lua for SCO OpenServer 5
 
-A working build of [Lua 5.4.7](https://www.lua.org/) (October 2024) for
-**SCO OpenServer 5.0.7** — an operating system whose newest native compiler
-is GCC 2.95.3 from 1999.
+A small, fast scripting language, useful when a job has outgrown a shell script.
 
-```
-$ /tmp/lua -v
-Lua 5.4.7  Copyright (C) 1994-2024 Lua.org, PUC-Rio
-$ /tmp/lua -e 'print(math.maxinteger)'
-9223372036854775807
-```
+This is Lua 5.5.1, packaged by SCO Expert and tested on OpenServer 5.0.5, 5.0.6 and 5.0.7. It needs nothing else installed.
 
-Just want to run Lua on your SCO box? Skip to **[Install](#install)**.
-
-## Why?
-
-SCO OpenServer 5 has no native modern scripting language — Python and Perl
-are stuck at versions from the early 2000s, and building anything newer
-hits a wall because the entire userspace is frozen at SVR3.2-era APIs.
-Lua is small and self-contained enough to cross-compile cleanly, giving
-you a genuinely modern scripting language on a 1999-vintage runtime:
-64-bit integers, closures, coroutines, GC, metatables, pattern matching,
-the works.
+**[Download Lua 5.5.1](https://github.com/scoexpert/Lua-for-SCO-OpenServer-5/releases/latest)** · [More SCO OpenServer 5 binaries](https://scoexpert.com/guides/sco-openserver-5-binaries/)
 
 ## Install
 
-> **Fresh SCO box?** Install [curl with TLS](https://github.com/scoexpert/curl-7.88.1-for-SCO-OpenServer-5)
-> first — that's the only file that needs to be transferred via `scp`.
-> After that, every release on scoexpert/* (including this one) fetches
-> over HTTPS from GitHub.
+If you already have our 5.4.7, read [Update from 5.4.7](#update-from-547) first.
 
-Fetch the binary directly on the SCO box:
+As root, in an empty directory on the SCO machine, download the package with [our curl](https://github.com/scoexpert/curl-for-SCO-OpenServer-5):
 
 ```sh
-# On the SCO box (needs curl 7.88.1 installed — see curl-sco):
-/usr/local/bin/curl -LO https://github.com/scoexpert/Lua-5.4.7-for-SCO-OpenServer-5/releases/download/v1.0.0/lua
-chmod +x lua
-mv lua /usr/local/bin/lua
-lua -v
+/usr/local/bin/curl -LO https://github.com/scoexpert/Lua-for-SCO-OpenServer-5/releases/download/v5.5.1/lua-5.5.1-vols.tar.gz
 ```
 
-The binary is about 320 KB, dynamically linked against `/usr/lib/libc.so.1`
-and `/usr/lib/libm.so.1` (both are part of every SCO 5.0.7 install). No
-other dependencies.
+Or download it on another machine and copy it over. Then, in the same directory:
 
-## Verify it works
-
-`test_thorough.lua` in this repo is a 65-test functional suite covering
-integers (64-bit), floats, strings, tables, closures, metatables,
-coroutines, error handling, and the math/os/io libraries:
-
-```bash
-scp test_thorough.lua root@your-sco-host:/tmp/
-ssh root@your-sco-host '/tmp/lua /tmp/test_thorough.lua'
+```sh
+gunzip -c lua-5.5.1-vols.tar.gz | tar xf -
+/etc/custom -i -z `pwd`/lua-5.5.1-vols -p Scoexpert:LUA
+/etc/custom -v strict -p Scoexpert:LUA
+/usr/local/bin/lua -v
 ```
 
-Expected output ends with `=== RESULT: 65 passed, 0 failed ===`.
+The third command should report 0 discrepancies, and the last one should show 5.5.1. If it doesn't, the reason is in `/var/adm/lua-ccs.log`.
 
-## What's included
+## Update from 5.4.7
 
-**Works as documented in the [Lua 5.4 manual](https://www.lua.org/manual/5.4/):**
+5.4.7 was a single file. Move it aside before you install, because the package won't replace it:
 
-- Full Lua language: closures, coroutines, metatables, GC
-- 64-bit integers (`math.maxinteger == 2^63-1`), IEEE-754 doubles
-- `string` library — including `pack`/`unpack` and full pattern matching
-- `table` library — including `sort`, `move`, `pack`/`unpack`
-- `math` library — including `random` and all transcendentals
-- `os.time`, `os.date`, `os.clock`, `os.getenv`, `os.remove`, `os.rename`
-- `io` for reading/writing files and stdio
-- `coroutine`, `utf8`, `debug`
-- `require` for pure-Lua modules via `package.path`
-
-**Not included** (not supported by SCO's runtime):
-
-- `io.popen` and `os.execute` — would need `popen`/`system` and SCO's
-  shell handling has too many sharp edges to bother
-- `dlopen`-based C modules — SCO has no working `dlopen` from a
-  modern-cross-compiled binary. Pure-Lua `require` still works fine.
-- Multithreading — Lua itself is single-threaded; SCO's threading
-  is also unusual enough that it wasn't worth wiring up
-
-## Building from source
-
-You probably don't need to do this — the `prebuilt/lua` binary in this
-repo is what `build.sh` produces. But if you want to rebuild (e.g. with
-different compile-time flags, or against a newer Lua), here's how.
-
-### Requirements
-
-A Linux build host with the `i686` cross-compiler:
-
-```bash
-sudo apt install gcc-13-i686-linux-gnu binutils-i686-linux-gnu python3 curl
+```sh
+mv /usr/local/bin/lua /usr/local/bin/lua-5.4.7
 ```
 
-You also need a **SCO sysroot** — a copy of `/usr/include/` and `/usr/lib/`
-from a working SCO 5.0.7 install, accessible to the build host. By default
-the build script looks in `/opt/sco-sysroot/`. Override with
-`SCO_SYSROOT=/path/to/sysroot ./build.sh`.
+Most scripts run unchanged. The change to look for is that, in Lua 5.5, a `for` loop can't change its own loop variable. Files made by `luac` 5.4 need compiling again.
 
-The sysroot is the part most people don't have. There's no public source
-for it — you need access to a SCO install (typical license seats include
-the headers and libraries in `/usr/include` and `/usr/lib`) and copy
-those two directories.
+## Use it
 
-### Build
-
-```bash
-./build.sh
+```sh
+lua -e 'print("hello from " .. _VERSION)'
+lua report.lua
 ```
 
-This downloads `lua-5.4.7.tar.gz` from lua.org, compiles all 33 source
-files, links them, runs the ELF post-processor, and produces `lua_sco`.
+A script can run other commands and read what they print:
 
-## Why this is harder than it looks
-
-SCO's runtime loader has three undocumented invariants that GNU `ld`
-violates by default:
-
-1. PT_PHDR must not include the ELF file header (don't use `FILEHDR PHDRS`).
-2. PT_NOTE must be present with `p_filesz=0x1c` containing a specific
-   28-byte SCO note.
-3. There must be exactly 2 PT_LOAD segments where
-   `LOAD[1].p_vaddr == PT_DYNAMIC.p_vaddr`.
-
-Get any of these wrong and SCO's loader silently raises SIGFPE inside
-its own stack-trace handler, which looks indistinguishable from a real
-arithmetic exception in your code.
-
-There are also two startup-time things SCO's normal `crt0.o` does that
-external binaries can't trigger via the dynamic linker, so we do them
-ourselves in a custom `_start`:
-
-- `brk(_end)` to initialize the heap (otherwise `malloc` always fails)
-- `atexit(_cleanup)` to register stdio buffer flushing (otherwise
-  `printf` output disappears when `exit()` runs)
-
-The `toolchain/` directory contains the linker script, custom `_start`,
-ELF post-processor, and header shims that handle all of this — useful if
-you want to cross-compile something else for SCO.
-
-## Repository layout
-
-```
-prebuilt/
-  lua                     Lua 5.4.7 binary, ready to scp to SCO  ← start here
-
-test_thorough.lua         65-test functional suite
-
-build.sh                  Top-level: downloads Lua source and builds lua_sco
-
-toolchain/                SCO cross-compile infrastructure
-  start_sco.s             Custom _start (brk init, atexit, no FPU init)
-  sco.ld                  Linker script (PT_NOTE slot, .dynamic placement)
-  sco_patch.py            ELF post-processor (PT_LOAD merge, SCO note)
-  sco_compat.h            Header shims (ctype macros, _VA_LIST)
+```lua
+for line in io.popen("who"):lines() do
+  print(line:match("%S+"))
+end
 ```
 
-## License
+The full manual is at `/opt/K/Scoexpert/LUA/5.5.1/share/doc/lua/manual.html`.
 
-The Lua language and the bundled `prebuilt/lua` binary are © 1994-2024
-Lua.org, PUC-Rio, distributed under the [Lua MIT license](https://www.lua.org/license.html).
-The source it was built from is unmodified upstream Lua 5.4.7.
+## What's new since 5.4.7
 
-The toolchain glue (`toolchain/`, `build.sh`, `test_thorough.lua`) is
-released under the MIT license — see [LICENSE](LICENSE).
+- Runs on 5.0.5, where 5.4.7 couldn't start
+- `io.popen` and `os.execute` work, so a script can run other commands
+- Installs as a package, with the `luac` compiler and the manual
 
-## See also
+## Good to know
 
-If you're keeping a SCO OpenServer 5 box alive, head over to
-[the SCO OpenServer 5 binaries page on scoexpert.com](https://scoexpert.com/guides/sco-openserver-5-binaries/)
-— it collects other compiled software for the platform (bash, rsync,
-tar, wget, lzop, …) along with notes on running these systems day to
-day.
+- **Modules:** ones written in Lua work with `require`. Ones written in C can't be loaded.
+- **Limits:** files up to 2 GB and dates up to January 2038, as everywhere on OpenServer.
+- **The earlier version** is still available as [Lua 5.4.7](https://github.com/scoexpert/Lua-for-SCO-OpenServer-5/releases/tag/v1.0.0).
 
-## Acknowledgements
+## Check it
 
-Built and verified against SCO OpenServer 5.0.7 with the
-`i686-linux-gnu` cross-compiler from Ubuntu 24.04. Thanks to the Lua
-team for keeping the language tight enough to fit into a 1999-vintage
-runtime envelope.
+[test_thorough.lua](test_thorough.lua) in this repository runs 65 checks. The last line should say `65 passed, 0 failed`:
+
+```sh
+lua test_thorough.lua
+```
+
+## Remove
+
+```sh
+/etc/custom -p Scoexpert:LUA -r
+```
+
+## Source
+
+`lua-5.5.1-source.tar.gz` on the [release page](https://github.com/scoexpert/Lua-for-SCO-OpenServer-5/releases/latest) has the original source, which we didn't change, and how it was built. That is also in [sco](sco/README).
+
+## Licence
+
+Lua is by the Lua team at PUC-Rio, and is free to use and share under the [MIT licence](LICENCE).
