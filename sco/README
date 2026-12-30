@@ -2,7 +2,17 @@ Source of Lua 5.5.1 for SCO OpenServer 5 (Scoexpert:LUA)
 ========================================================
 lua-5.5.1.tar.gz   https://www.lua.org/ftp/lua-5.5.1.tar.gz
 
-Lua's source is unchanged. Cross-compiled on Linux with GCC 13 for i686 SCO
+Lua's own source is unchanged. Cross-compiled on Linux with GCC 13 for i686 SCO
 OpenServer 5:
 
-  make posix CC=<cross gcc> AR="<cross ar> rcu" RANLIB=<cross ranlib>
+  make posix CC=<cross gcc> AR="<cross ar> rcu" RANLIB=<cross ranlib> \
+             MYLIBS=<path>/sco-math.o
+
+SCO's own maths library has faults, so maths/ has musl 1.2.5's versions of
+those functions. Compile the five files with -O2 -fno-builtin
+and join them into one object:
+
+    ld -m elf_i386 -r -o sco-math.o sco_names.o sco_libm.o sco_libm2.o \
+       sco_pow.o sco_math.o
+
+Lua takes it through MYLIBS, above.

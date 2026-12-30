@@ -2,25 +2,25 @@
 
 A small, fast scripting language, useful when a job has outgrown a shell script.
 
-This is Lua 5.5.1, packaged by SCO Expert and tested on OpenServer 5.0.5, 5.0.6 and 5.0.7. It needs nothing else installed.
+This is Lua 5.5.1 (package 5.5.1a), packaged by SCO Expert and tested on OpenServer 5.0.5, 5.0.6 and 5.0.7. It needs nothing else installed.
 
 **[Download Lua 5.5.1](https://github.com/scoexpert/Lua-for-SCO-OpenServer-5/releases/latest)** · [More SCO OpenServer 5 binaries](https://scoexpert.com/guides/sco-openserver-5-binaries/)
 
 ## Install
 
-If you already have our 5.4.7, read [Update from 5.4.7](#update-from-547) first.
+Our 5.5.1 package is updated by the same commands. If you have our 5.4.7, read [Update from 5.4.7](#update-from-547) first.
 
 As root, in an empty directory on the SCO machine, download the package with [our curl](https://github.com/scoexpert/curl-for-SCO-OpenServer-5):
 
 ```sh
-/usr/local/bin/curl -LO https://github.com/scoexpert/Lua-for-SCO-OpenServer-5/releases/download/v5.5.1/lua-5.5.1-vols.tar.gz
+/usr/local/bin/curl -LO https://github.com/scoexpert/Lua-for-SCO-OpenServer-5/releases/download/v5.5.1a/lua-5.5.1a-vols.tar.gz
 ```
 
 Or download it on another machine and copy it over. Then, in the same directory:
 
 ```sh
-gunzip -c lua-5.5.1-vols.tar.gz | tar xf -
-/etc/custom -i -z `pwd`/lua-5.5.1-vols -p Scoexpert:LUA
+gunzip -c lua-5.5.1a-vols.tar.gz | tar xf -
+/etc/custom -i -z `pwd`/lua-5.5.1a-vols -p Scoexpert:LUA
 /etc/custom -v strict -p Scoexpert:LUA
 /usr/local/bin/lua -v
 ```
@@ -52,7 +52,11 @@ for line in io.popen("who"):lines() do
 end
 ```
 
-The full manual is at `/opt/K/Scoexpert/LUA/5.5.1/share/doc/lua/manual.html`.
+The full manual is at `/opt/K/Scoexpert/LUA/5.5.1a/share/doc/lua/manual.html`.
+
+## What 5.5.1a corrects
+
+Our first 5.5.1 package gave `math.sin`, `math.cos` and `math.tan` the wrong sign for about a quarter of the angles above 100 radians. The fault is in OpenServer's own maths library, so this package brings its own versions of them, and of powers.
 
 ## What's new since 5.4.7
 
@@ -82,8 +86,8 @@ lua test_thorough.lua
 
 ## Source
 
-`lua-5.5.1-source.tar.gz` on the [release page](https://github.com/scoexpert/Lua-for-SCO-OpenServer-5/releases/latest) has the original source, which we didn't change, and how it was built. That is also in [sco](sco/README).
+`lua-5.5.1a-source.tar.gz` on the [release page](https://github.com/scoexpert/Lua-for-SCO-OpenServer-5/releases/latest) has the original source, which we didn't change, the corrected maths functions, and how it was built. The last two are also in [sco](sco).
 
 ## Licence
 
-Lua is by the Lua team at PUC-Rio, and is free to use and share under the [MIT licence](LICENCE).
+Lua is by the Lua team at PUC-Rio, and is free to use and share under the [MIT licence](LICENCE). The corrected maths functions come from musl, under [the same licence](sco/maths/MUSL.txt).
